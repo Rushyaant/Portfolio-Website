@@ -9,74 +9,132 @@ html[data-royal-view]::view-transition-new(root) {
   animation: room-hold .45s linear both;
 }
 html[data-royal-view=in]::view-transition-new(root) {
-  animation: var(--room-cut) .45s cubic-bezier(.6, 0, .1, 1) both;
+  animation: var(--room-cut) .45s both;
 }
 html[data-royal-view=out]::view-transition-old(root) {
   z-index: 1;
-  animation: var(--room-cut) .32s cubic-bezier(.6, 0, .1, 1) reverse both;
+  animation: var(--room-cut) .32s reverse both;
 }
 html[data-royal-view=out]::view-transition-new(root) { animation-duration: .32s; }
 
-html { --room-cut: cut-stairs; }
-html[data-royal-room=projects] { --room-cut: cut-shutter; }
-html[data-royal-room=profile] { --room-cut: cut-fan; }
-html[data-royal-room=skills] { --room-cut: cut-slice; }
-html[data-royal-room=record] { --room-cut: cut-film; }
-html[data-royal-room=contact] { --room-cut: cut-curtain; }
-html[data-royal-room=case] { --room-cut: cut-page; }
+html { --room-cut: cut-stairs; --room-edge: edge-stairs; --edge-color: #f5f2ec; }
+html[data-royal-room=projects] { --room-cut: cut-shutter; --room-edge: edge-shutter; --edge-color: #e3df7d; }
+html[data-royal-room=profile] { --room-cut: cut-fan; --room-edge: edge-fan; --edge-color: #ff3760; }
+html[data-royal-room=skills] { --room-cut: cut-slice; --room-edge: edge-slice; --edge-color: #54ecf0; }
+html[data-royal-room=record] { --room-cut: cut-film; --room-edge: edge-film; --edge-color: #ffcd5d; }
+html[data-royal-room=contact] { --room-cut: cut-curtain; --room-edge: edge-curtain; --edge-color: #a9a4ff; }
+html[data-royal-room=case] { --room-cut: cut-page; --room-edge: edge-page; --edge-color: #e3df7d; }
+
+/* A bright edge in the section's colour, so cuts between similar screens stay readable.
+   The empty layer only exists to get its own view-transition group. */
+.royal-app::after { content: ""; position: fixed; inset: 0; pointer-events: none; view-transition-name: royal-edge; }
+html[data-royal-view]::view-transition-group(royal-edge) { z-index: 20; animation: none; }
+html[data-royal-view]::view-transition-old(royal-edge) { display: none; }
+html[data-royal-view]::view-transition-new(royal-edge) { height: 100%; background: var(--edge-color); animation: var(--room-edge) .45s both; }
+html[data-royal-view=out]::view-transition-new(royal-edge) { animation: var(--room-edge) .32s reverse both; }
 
 /* The film strip pushes the old frame out instead of covering it. */
 html[data-royal-room=record][data-royal-view=in]::view-transition-old(root) {
-  animation: film-push .45s cubic-bezier(.6, 0, .1, 1) both;
+  animation: film-push .45s both;
 }
 html[data-royal-room=record][data-royal-view=out]::view-transition-new(root) {
-  animation: film-push .32s cubic-bezier(.6, 0, .1, 1) reverse both;
+  animation: film-push .32s reverse both;
 }
 
 @keyframes room-hold { from, to { opacity: 1; } }
+/* Both halves share one speed at 50%, so a cut never stalls midway. Each edge-* follows its cut-*. */
 @keyframes cut-shutter {
-  from { clip-path: polygon(0 0, 0 100%, 0 100%, 0 0, 20% 0, 20% 100%, 20% 100%, 20% 0, 40% 0, 40% 100%, 40% 100%, 40% 0, 60% 0, 60% 100%, 60% 100%, 60% 0, 80% 0, 80% 100%, 80% 100%, 80% 0); }
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(0 0, 0 100%, 0 100%, 0 0, 20% 0, 20% 100%, 20% 100%, 20% 0, 40% 0, 40% 100%, 40% 100%, 40% 0, 60% 0, 60% 100%, 60% 100%, 60% 0, 80% 0, 80% 100%, 80% 100%, 80% 0); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(0 0, 0 100%, 10% 100%, 10% 0, 20% 0, 20% 100%, 30% 100%, 30% 0, 40% 0, 40% 100%, 50% 100%, 50% 0, 60% 0, 60% 100%, 70% 100%, 70% 0, 80% 0, 80% 100%, 90% 100%, 90% 0); }
   to { clip-path: polygon(0 0, 0 100%, 20% 100%, 20% 0, 20% 0, 20% 100%, 40% 100%, 40% 0, 40% 0, 40% 100%, 60% 100%, 60% 0, 60% 0, 60% 100%, 80% 100%, 80% 0, 80% 0, 80% 100%, 100% 100%, 100% 0); }
 }
+@keyframes edge-shutter {
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(evenodd, 0 0, 0 100%, 0 100%, 0 0, 20% 0, 20% 100%, 20% 100%, 20% 0, 40% 0, 40% 100%, 40% 100%, 40% 0, 60% 0, 60% 100%, 60% 100%, 60% 0, 80% 0, 80% 100%, 80% 100%, 80% 0, 0 0, 0 0, 0 100%, 0 100%, 0 0, 20% 0, 20% 100%, 20% 100%, 20% 0, 40% 0, 40% 100%, 40% 100%, 40% 0, 60% 0, 60% 100%, 60% 100%, 60% 0, 80% 0, 80% 100%, 80% 100%, 80% 0, 0 0); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(evenodd, 0 0, 0 100%, 14% 100%, 14% 0, 20% 0, 20% 100%, 34% 100%, 34% 0, 40% 0, 40% 100%, 54% 100%, 54% 0, 60% 0, 60% 100%, 74% 100%, 74% 0, 80% 0, 80% 100%, 94% 100%, 94% 0, 0 0, 0 0, 0 100%, 10% 100%, 10% 0, 20% 0, 20% 100%, 30% 100%, 30% 0, 40% 0, 40% 100%, 50% 100%, 50% 0, 60% 0, 60% 100%, 70% 100%, 70% 0, 80% 0, 80% 100%, 90% 100%, 90% 0, 0 0); }
+  to { clip-path: polygon(evenodd, 0 0, 0 100%, 20% 100%, 20% 0, 20% 0, 20% 100%, 40% 100%, 40% 0, 40% 0, 40% 100%, 60% 100%, 60% 0, 60% 0, 60% 100%, 80% 100%, 80% 0, 80% 0, 80% 100%, 100% 100%, 100% 0, 0 0, 0 0, 0 100%, 20% 100%, 20% 0, 20% 0, 20% 100%, 40% 100%, 40% 0, 40% 0, 40% 100%, 60% 100%, 60% 0, 60% 0, 60% 100%, 80% 100%, 80% 0, 80% 0, 80% 100%, 100% 100%, 100% 0, 0 0); }
+}
 @keyframes cut-fan {
-  from { clip-path: polygon(0 100%, 0 -20%, 0 -20%, 0 -20%); }
-  55% { clip-path: polygon(0 100%, 0 -20%, 120% -20%, 120% -20%); }
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(0 100%, 0 -20%, 0 -20%, 0 -20%); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(0 100%, 0 -20%, 120% -20%, 120% -20%); }
   to { clip-path: polygon(0 100%, 0 -20%, 120% -20%, 120% 100%); }
 }
+@keyframes edge-fan {
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(evenodd, 0 100%, 0 -20%, 0 -20%, 0 -20%, 0 100%, 0 100%, 0 -20%, 0 -20%, 0 -20%, 0 100%); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(evenodd, 0 100%, 0 -20%, 120% -20%, 120% 10%, 0 100%, 0 100%, 0 -20%, 120% -20%, 120% -20%, 0 100%); }
+  to { clip-path: polygon(evenodd, 0 100%, 0 -20%, 120% -20%, 120% 100%, 0 100%, 0 100%, 0 -20%, 120% -20%, 120% 100%, 0 100%); }
+}
 @keyframes cut-slice {
-  from { clip-path: polygon(70% 0, 70% 0, 30% 100%, 30% 100%); }
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(70% 0, 70% 0, 30% 100%, 30% 100%); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(35% 0, 105% 0, 65% 100%, -5% 100%); }
   to { clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%); }
 }
-@keyframes cut-film { from { transform: translateX(100%); } to { transform: none; } }
-@keyframes film-push { from { transform: none; } to { transform: translateX(-100%); } }
+@keyframes edge-slice {
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(evenodd, 70% 0, 70% 0, 30% 100%, 30% 100%, 70% 0, 70% 0, 70% 0, 30% 100%, 30% 100%, 70% 0); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(evenodd, 29% 0, 111% 0, 71% 100%, -11% 100%, 29% 0, 35% 0, 105% 0, 65% 100%, -5% 100%, 35% 0); }
+  to { clip-path: polygon(evenodd, 0 0, 140% 0, 100% 100%, -40% 100%, 0 0, 0 0, 140% 0, 100% 100%, -40% 100%, 0 0); }
+}
 @keyframes cut-curtain {
-  from { clip-path: polygon(0 0, 100% 0, 100% 0, 75% 0, 50% 0, 25% 0, 0 0); }
-  60% { clip-path: polygon(0 0, 100% 0, 100% 85%, 75% 70%, 50% 90%, 25% 65%, 0 80%); }
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(0 0, 100% 0, 100% 0, 75% 0, 50% 0, 25% 0, 0 0); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(0 0, 100% 0, 100% 65%, 75% 45%, 50% 70%, 25% 40%, 0 60%); }
   to { clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 100%, 50% 100%, 25% 100%, 0 100%); }
 }
+@keyframes edge-curtain {
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 0, 75% 0, 50% 0, 25% 0, 0 0, 0 0, 0 0, 100% 0, 100% 0, 75% 0, 50% 0, 25% 0, 0 0, 0 0); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 75%, 75% 55%, 50% 80%, 25% 50%, 0 70%, 0 0, 0 0, 100% 0, 100% 65%, 75% 45%, 50% 70%, 25% 40%, 0 60%, 0 0); }
+  to { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 75% 100%, 50% 100%, 25% 100%, 0 100%, 0 0, 0 0, 100% 0, 100% 100%, 75% 100%, 50% 100%, 25% 100%, 0 100%, 0 0); }
+}
 @keyframes cut-page {
-  from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 115% 100%); }
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(100% 0, 100% 0, 100% 100%, 115% 100%); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(42.5% 0, 100% 0, 100% 100%, 57.5% 100%); }
   to { clip-path: polygon(-15% 0, 100% 0, 100% 100%, 0 100%); }
 }
+@keyframes edge-page {
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(evenodd, 100% 0, 100% 0, 100% 100%, 115% 100%, 100% 0, 100% 0, 100% 0, 100% 100%, 115% 100%, 100% 0); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(evenodd, 36.5% 0, 100% 0, 100% 100%, 51.5% 100%, 36.5% 0, 42.5% 0, 100% 0, 100% 100%, 57.5% 100%, 42.5% 0); }
+  to { clip-path: polygon(evenodd, -15% 0, 100% 0, 100% 100%, 0 100%, -15% 0, -15% 0, 100% 0, 100% 100%, 0 100%, -15% 0); }
+}
 @keyframes cut-stairs {
-  from { clip-path: polygon(0 100%, 0 100%, 25% 100%, 25% 100%, 50% 100%, 50% 100%, 75% 100%, 75% 100%, 100% 100%, 100% 100%); }
-  50% { clip-path: polygon(0 100%, 0 10%, 25% 10%, 25% 30%, 50% 30%, 50% 50%, 75% 50%, 75% 70%, 100% 70%, 100% 100%); }
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(0 100%, 0 100%, 25% 100%, 25% 100%, 50% 100%, 50% 100%, 75% 100%, 75% 100%, 100% 100%, 100% 100%); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(0 100%, 0 10%, 25% 10%, 25% 30%, 50% 30%, 50% 50%, 75% 50%, 75% 70%, 100% 70%, 100% 100%); }
   to { clip-path: polygon(0 100%, 0 0, 25% 0, 25% 0, 50% 0, 50% 0, 75% 0, 75% 0, 100% 0, 100% 100%); }
+}
+@keyframes edge-stairs {
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(evenodd, 0 100%, 0 100%, 25% 100%, 25% 100%, 50% 100%, 50% 100%, 75% 100%, 75% 100%, 100% 100%, 100% 100%, 0 100%, 0 100%, 0 100%, 25% 100%, 25% 100%, 50% 100%, 50% 100%, 75% 100%, 75% 100%, 100% 100%, 100% 100%, 0 100%); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(evenodd, 0 100%, 0 -2%, 25% -2%, 25% 18%, 50% 18%, 50% 38%, 75% 38%, 75% 58%, 100% 58%, 100% 100%, 0 100%, 0 100%, 0 10%, 25% 10%, 25% 30%, 50% 30%, 50% 50%, 75% 50%, 75% 70%, 100% 70%, 100% 100%, 0 100%); }
+  to { clip-path: polygon(evenodd, 0 100%, 0 0, 25% 0, 25% 0, 50% 0, 50% 0, 75% 0, 75% 0, 100% 0, 100% 100%, 0 100%, 0 100%, 0 0, 25% 0, 25% 0, 50% 0, 50% 0, 75% 0, 75% 0, 100% 0, 100% 100%, 0 100%); }
+}
+@keyframes cut-film {
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); transform: translateX(100%); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); transform: translateX(50%); }
+  to { transform: none; }
+}
+@keyframes film-push {
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); transform: none; }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); transform: translateX(-50%); }
+  to { transform: translateX(-100%); }
+}
+@keyframes edge-film {
+  from { animation-timing-function: cubic-bezier(.5, 0, .9, .6); clip-path: polygon(100% 0, 102% 0, 102% 100%, 100% 100%); }
+  50% { animation-timing-function: cubic-bezier(.1, .4, .2, 1); clip-path: polygon(48.5% 0, 51.5% 0, 51.5% 100%, 48.5% 100%); }
+  to { clip-path: polygon(-2% 0, 0 0, 0 100%, -2% 100%); }
 }
 
 /* ---------- 3. Snap: art and panel hit, then title, then content ---------- */
+/* --lag waits for the cut to uncover the content. */
+.royal-app { --lag: .12s; }
+html[data-royal-view=out] .royal-app { --lag: 0s; }
 /* translate/scale/rotate are separate from the transforms the layout already uses. */
-html .royal-app[data-page] .character-main { animation: pose-hit .36s cubic-bezier(.2, .8, .2, 1) .04s backwards; }
-html .royal-app[data-page] .royal-page { animation: panel-hit .24s cubic-bezier(.2, .8, .2, 1) .08s backwards; }
-html .royal-app[data-page] .royal-page :is(.royal-section-heading, .section-title) { animation: title-hit .22s cubic-bezier(.2, .8, .2, 1) .16s backwards; }
+html .royal-app[data-page] .character-main { animation: pose-hit .36s cubic-bezier(.2, .8, .2, 1) calc(var(--lag) + .04s) backwards; }
+html .royal-app[data-page] .royal-page { animation: panel-hit .24s cubic-bezier(.2, .8, .2, 1) calc(var(--lag) + .08s) backwards; }
+html .royal-app[data-page] .royal-page :is(.royal-section-heading, .section-title) { animation: title-hit .22s cubic-bezier(.2, .8, .2, 1) calc(var(--lag) + .16s) backwards; }
 html .royal-app[data-page] .royal-inventory a,
-html .royal-app[data-page=menu] .royal-commands > a { animation: item-hit .2s cubic-bezier(.2, .8, .2, 1) calc(.14s + var(--order) * 25ms) backwards; }
-html .royal-app[data-page] .royal-page .royal-case { animation: item-hit .22s cubic-bezier(.2, .8, .2, 1) .1s backwards; }
+html .royal-app[data-page=menu] .royal-commands > a { animation: item-hit .2s cubic-bezier(.2, .8, .2, 1) calc(var(--lag) + .14s + var(--order) * 25ms) backwards; }
+html .royal-app[data-page] .royal-page .royal-case { animation: item-hit .22s cubic-bezier(.2, .8, .2, 1) calc(var(--lag) + .1s) backwards; }
 
 @keyframes pose-hit { from { translate: -12% 6%; rotate: -8deg; } 65% { translate: 1.5% -.5%; rotate: 1.5deg; } }
 @keyframes panel-hit { from { translate: 90px 0; } 65% { translate: -10px 0; } }
-@keyframes title-hit { from { opacity: 0; scale: 1.35; } 60% { opacity: 1; scale: .96; } }
-@keyframes item-hit { from { opacity: 0; translate: -50px 0; } 65% { opacity: 1; translate: 7px 0; } }
+@keyframes title-hit { from { scale: 1.35; } 60% { scale: .96; } }
+@keyframes item-hit { from { translate: -50px 0; } 65% { translate: 7px 0; } }
 
 /* ---------- 4. Menu selection moves the whole scene ---------- */
 html .royal-app[data-page=menu] .character-main { transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
@@ -110,5 +168,5 @@ html .royal-inventory a:not(.active, :hover, :focus-visible) { filter: brightnes
 /* The built CSS already stops everything inside .royal-app for reduced motion;
    this covers the page-level cuts too. */
 @media (prefers-reduced-motion: reduce) {
-  html .royal-app *, html::view-transition-old(root), html::view-transition-new(root) { animation: none !important; }
+  html .royal-app *, html::view-transition-old(root), html::view-transition-new(root), html::view-transition-new(royal-edge) { animation: none !important; }
 }
