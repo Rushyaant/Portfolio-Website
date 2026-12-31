@@ -163,6 +163,9 @@ html .royal-inventory a:not(.active, :hover, :focus-visible) { filter: brightnes
 
 @media (width <= 650px) {
   html .royal-app[data-page=menu] .command-selector { width: 20px; height: 26px; left: -24px; }
+  /* Room for the Sound button; the link keeps its full name for screen readers. */
+  .royal-header .royal-brand b { display: none; }
+  .royal-header-actions button { white-space: nowrap; }
 }
 
 /* The built CSS already stops everything inside .royal-app for reduced motion;
